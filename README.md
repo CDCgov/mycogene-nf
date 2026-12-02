@@ -37,7 +37,7 @@ any gene given a reference protein sequence.
 ```bash
 nextflow run CDCgov/mycogene-nf \\
   --input samplesheet.csv \\
-  --query\_aa cyp51A.fasta \\
+  --query_aa cyp51A.fasta \\
   --platform illumina \\
   --outdir results \\
   -profile singularity
@@ -50,31 +50,31 @@ nextflow run CDCgov/mycogene-nf \\
 |Flag|Description|
 |-|-|
 |`--input`|CSV samplesheet of local reads (format below)|
-|`--add\_sra\_file`|Plain text file of SRA accessions, one per line — reads are downloaded automatically and combined with `--input` samples if both are given|
+|`--add_sra_file`|Plain text file of SRA accessions, one per line — reads are downloaded automatically and combined with `--input` samples if both are given|
 
-At least one of `--input` or `--add\_sra\_file` is required.
+At least one of `--input` or `--add_sra_file` is required.
 
 **`--input` samplesheet format** — CSV with a header row:
 
 Illumina (`--platform illumina`):
 
 ```csv
-sample,fastq\_1,fastq\_2
-SampleA,/path/to/SampleA\_R1.fastq.gz,/path/to/SampleA\_R2.fastq.gz
-SampleB,/path/to/SampleB\_R1.fastq.gz,/path/to/SampleB\_R2.fastq.gz
+sample,fastq_1,fastq_2
+SampleA,/path/to/SampleA_R1.fastq.gz,/path/to/SampleA_R2.fastq.gz
+SampleB,/path/to/SampleB_R1.fastq.gz,/path/to/SampleB_R2.fastq.gz
 ```
 
 ONT (`--platform ont`):
 
 ```csv
 sample,folder
-SampleA,/path/to/SampleA\_fastq\_dir
-SampleB,/path/to/SampleB\_fastq\_dir
+SampleA,/path/to/SampleA_fastq_dir
+SampleB,/path/to/SampleB_fastq_dir
 ```
 
-(`folder` should contain one or more `\*.fastq.gz` files for that sample.)
+(`folder` should contain one or more `*.fastq.gz` files for that sample.)
 
-**`--add\_sra\_file` format** — plain text, one accession per line:
+**`--add_sra_file` format** — plain text, one accession per line:
 
 ```
 SRR25451365
@@ -86,10 +86,10 @@ SRR25451366
 
 |Flag|Description|
 |-|-|
-|`--query\_aa`|Amino acid FASTA for a **single** gene of interest|
-|`--multi\_query`|CSV for **multiple** genes in one run (format below)|
+|`--query_aa`|Amino acid FASTA for a **single** gene of interest|
+|`--multi_query`|CSV for **multiple** genes in one run (format below)|
 
-**`--multi\_query` format** — CSV, no header row:
+**`--multi_query` format** — CSV, no header row:
 
 ```csv
 cyp51A,/path/to/cyp51A.fasta
@@ -105,48 +105,48 @@ performed — provide amino acid sequences).
 ### Optional: Cyp51 TR analysis
 
 `--cyp51` runs an additional promoter tandem-repeat analysis
-(TR34/TR46/TR53) specific to *CYP51A*. It requires `--query\_fa` (the
+(TR34/TR46/TR53) specific to *CYP51A*. It requires `--query_fa` (the
 nucleotide sequence of the gene) and currently **cannot be combined with
-`--multi\_query`** — run it as a separate single-gene invocation.
+`--multi_query`** — run it as a separate single-gene invocation.
 
 ## Parameters
 
 |Parameter|Required|Description|
 |-|-|-|
-|`--input`|one of `--input`/`--add\_sra\_file`|Samplesheet of local reads (CSV, see above)|
-|`--add\_sra\_file`|one of `--input`/`--add\_sra\_file`|Text file of SRA accessions to download and include|
+|`--input`|one of `--input` `--add_sra_file`|Samplesheet of local reads (CSV, see above)|
+|`--add_sra_file`|one of `--input` `--add_sra_file`|Text file of SRA accessions to download and include|
 |`--platform`|Yes|`illumina` or `ont`|
-|`--query\_aa`|one of `--query\_aa`/`--multi\_query`|Amino acid FASTA, single-gene mode|
-|`--multi\_query`|one of `--query\_aa`/`--multi\_query`|Gene CSV, multi-gene mode|
+|`--query_aa`|one of `--query_aa`/`--multi_query`|Amino acid FASTA, single-gene mode|
+|`--multi_query`|one of `--query_aa`/`--multi_query`|Gene CSV, multi-gene mode|
 |`--outdir`|No (default `results`)|Output directory|
 |`--cyp51`|No (default `false`)|Run the Cyp51 TR analysis (single-gene mode only)|
-|`--query\_fa`|Required if `--cyp51` is set|Nucleotide FASTA for the Cyp51 TR analysis|
-|`--min\_gene\_coverage`|No (default `90`)|Minimum gene coverage|
+|`--query_fa`|Required if `--cyp51` is set|Nucleotide FASTA for the Cyp51 TR analysis|
+|`--min_gene_coverage`|No (default `90`)|Minimum gene coverage|
 |`--help`|No|Print usage and exit|
 
 ## Output
 
 ```
 results/
-├── filtered\_reads/                    QC-trimmed reads (fastp/fastplong)
-├── raw\_reads/                         Downloaded SRA reads, if --add\_sra\_file used
+├── filtered_reads/                    QC-trimmed reads (fastp/fastplong)
+├── raw_reads/                         Downloaded SRA reads, if --add_sra_file used
 ├── Assemblies/<sample>/               Genome assembly (SPAdes/Flye)
-├── blast\_gene\_hits/                   tblastn hits and extracted protein sequences
+├── blast_gene_hits/                   tblastn hits and extracted protein sequences
 │   └── <gene>/<sample>/               (gene subfolder only in multi-gene mode)
-├── qc\_report/qc\_report.csv            One row per sample (per gene, in multi-gene mode)
+├── qc_report/qc_report.csv            One row per sample (per gene, in multi-gene mode)
 ├── plots/                             Protein alignment + SNP visualization (HTML)
 │   └── <gene>/                        (gene subfolder only in multi-gene mode)
-├── mutation\_report/
+├── mutation_report/
 │   ├── mutations.csv                  Single-gene mode
-│   └── <gene>\_mutations.csv           One file per gene, multi-gene mode
-├── intermediate\_outputs/              Intermediate files (e.g. Cyp51 coding/non-coding extracts)
-└── Cyp51\_analysis/                    Only present if --cyp51 is set
-    ├── TR\_report/TR\_report.tsv        TR34/TR46/TR53/no\_TR/unknown\_indel call per sample
-    └── TR\_plot/                       Promoter alignment visualization (HTML)
+│   └── <gene>_mutations.csv           One file per gene, multi-gene mode
+├── intermediate_outputs/              Intermediate files (e.g. Cyp51 coding/non-coding extracts)
+└── Cyp51_analysis/                    Only present if --cyp51 is set
+    ├── TR_report/TR_report.tsv        TR34/TR46/TR53/no_TR/unknown_indel call per sample
+    └── TR_plot/                       Promoter alignment visualization (HTML)
 ```
 
-`qc\_report.csv` includes a `gene` column (blank in single-gene mode) and a
-`qc\_status` of `PASS`/`FAIL` per row — only `PASS` rows proceed to
+`qc_report.csv` includes a `gene` column (blank in single-gene mode) and a
+`qc_status` of `PASS`/`FAIL` per row — only `PASS` rows proceed to
 alignment and mutation calling for that sample/gene.
 
 ## Run Commands
@@ -156,8 +156,8 @@ alignment and mutation calling for that sample/gene.
 ```bash
 nextflow run main.nf \\
   --input samplesheet.csv \\
-  --query\_aa cyp51A.fasta \\
-  --min\_gene\_coverage 80 \\
+  --query_aa cyp51A.fasta \\
+  --min_gene_coverage 80 \\
   --platform illumina \\
   --outdir results \\
   -profile singularity
@@ -168,7 +168,7 @@ nextflow run main.nf \\
 ```bash
 nextflow run main.nf \\
   --input samplesheet.csv \\
-  --query\_aa cyp51A.fasta \\
+  --query_aa cyp51A.fasta \\
   --platform ont \\
   --outdir results \\
   -profile singularity
@@ -178,8 +178,8 @@ nextflow run main.nf \\
 
 ```bash
 nextflow run main.nf \\
-  --add\_sra\_file accessions.txt \\
-  --query\_aa cyp51A.fasta \\
+  --add_sra_file accessions.txt \\
+  --query_aa cyp51A.fasta \\
   --platform illumina \\
   --outdir results \\
   -profile singularity
@@ -190,8 +190,8 @@ nextflow run main.nf \\
 ```bash
 nextflow run main.nf \\
   --input samplesheet.csv \\
-  --add\_sra\_file accessions.txt \\
-  --query\_aa cyp51A.fasta \\
+  --add_sra_file accessions.txt \\
+  --query_aa cyp51A.fasta \\
   --platform illumina \\
   --outdir results \\
   -profile singularity
@@ -202,7 +202,7 @@ nextflow run main.nf \\
 ```bash
 nextflow run main.nf \\
   --input samplesheet.csv \\
-  --multi\_query genes.csv \\
+  --multi_query genes.csv \\
   --platform illumina \\
   --outdir results \\
   -profile singularity
@@ -213,8 +213,8 @@ nextflow run main.nf \\
 ```bash
 nextflow run main.nf \\
   --input samplesheet.csv \\
-  --query\_aa cyp51A.fasta \\
-  --query\_fa cyp51A\_nt.fasta \\
+  --query_aa cyp51A.fasta \\
+  --query_fa cyp51A_nt.fasta \\
   --cyp51 \\
   --platform illumina \\
   --outdir results \\
